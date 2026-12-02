@@ -1386,3 +1386,23 @@ chose qui marchait.
 **La règle.** Dans une vérification, on reprend l'élément **juste avant de cliquer**, jamais une
 liste relevée avant la boucle. Et quand une vue semble ne pas réagir, on vérifie d'abord que le
 clic est bien arrivé : ici, un seul clic passé à la main suffisait à le montrer.
+
+### D66 · Redessiner un `<select>` referme sa liste déroulante au moment où l'opérateur clique dessus
+
+**Ce que j'avais fait.** Dans `fil-scenarios.html`, le panneau **What if…** donne un `<select>`
+par place et par sprint restant, pour que le commentateur essaie des finishes. Chaque instantané
+arrivé par `BroadcastChannel` déclenchait `draw()`, qui refaisait entièrement le HTML de
+`#wi-slots` — donc tous les `<select>` — avant de rebrancher son `onchange`.
+
+**Ce que ça donnait.** Le prototype publie plusieurs fois par seconde quand la course tourne.
+L'opérateur cliquait sur un menu : le navigateur commençait à ouvrir sa liste déroulante native,
+un nouvel instantané arrivait dans la milliseconde qui suit, le `<select>` était remplacé par un
+sosie, et la liste déroulante se refermait. Vu de l'opérateur, **un clic refermait la boîte** et
+aucun coureur n'était sélectionnable.
+
+**La règle.** Un widget natif qu'on vient d'ouvrir — `<select>`, `<input>` en focus, `<dialog>` —
+est détruit si on remplace son nœud. Un panneau qui se redessine en continu doit reconstruire
+**seulement quand sa structure change** (ici : les sprints restants ou la liste des coureurs) ; le
+reste du temps on **synchronise les valeurs** sur les nœuds existants. Le marqueur est une
+**signature** — la liste des clés de la structure actuelle — comparée à celle de la dernière
+reconstruction.

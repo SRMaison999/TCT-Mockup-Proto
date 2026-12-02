@@ -3411,3 +3411,18 @@ n'est écrite en secondes.
 
 Les deux dossards d'exemple de la maquette ne sont plus seulement remplacés à l'ouverture : ils
 sont **effacés** du code de la page générée (`var span=3, sel=[], …`).
+
+## §85 septies · Le What if garde ses menus ouverts quand un instantané arrive · build 288
+
+`fil-scenarios.html` recevait un instantané par `BroadcastChannel`, et son `draw()` refaisait
+entièrement le HTML du panneau des sprints — `#wi-slots` — à chaque message. Le prototype publie
+plusieurs fois par seconde quand la course tourne : le `<select>` sur lequel l'opérateur venait de
+cliquer était remplacé dans le DOM avant que la liste déroulante native du navigateur ait le temps
+de s'ouvrir, et le clic paraissait refermer la boîte.
+
+Le panneau a maintenant une **signature** — les clés des sprints restants plus la liste des
+dossards et des noms — et il ne se reconstruit qu'au changement de signature. Tant qu'elle ne
+bouge pas, seules les **valeurs** des `<select>` existants sont synchronisées, sans toucher au
+DOM. La liste déroulante reste ouverte, et le choix de l'opérateur tient.
+
+C'est `pitfalls.md` D66.
